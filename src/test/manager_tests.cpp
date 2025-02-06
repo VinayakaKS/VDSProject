@@ -538,6 +538,8 @@ struct ReachabilityTest : testing::Test {
     std::vector<ClassProject::BDD_ID> stateVars3 = fsm3->getStates();
     std::vector<ClassProject::BDD_ID> InputVars2 = fsm3->getInputs();
     std::vector<ClassProject::BDD_ID> transitionFunctions;
+    int distanceone=1,distancetwo=2,distancethree=3,distancefour=4,nulldistance=0,nostatepresent=-1;
+
 
 };
 
@@ -577,5 +579,7 @@ TEST_F(ReachabilityTest, With_inputs) { /* NOLINT */
     ASSERT_FALSE(fsm3->isReachable({false, true}));
     ASSERT_TRUE(fsm3->isReachable({true, false}));
     ASSERT_FALSE(fsm3->isReachable({true, true}));
-    //EXPECT_EQ(fsm3->stateDistance({false,true},TRUE_ID)
+    EXPECT_EQ(distanceone, fsm3->stateDistance({true,false}));
+    EXPECT_EQ(nulldistance, fsm3->stateDistance({false,false}));
+    EXPECT_EQ(nostatepresent, fsm3->stateDistance({false,true}));
 }
