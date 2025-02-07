@@ -60,6 +60,7 @@ namespace ClassProject
         BDD_ID stateFunction(const std::vector<bool> &stateVector);
         void setDefaultInitialStates();
         void setDefaultTransitionFunctions();
+        void clearStateSpaces();
 
     private:
         vector<BDD_ID> States;

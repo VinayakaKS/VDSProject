@@ -39,17 +39,13 @@ bool Reachability::isReachable(const std::vector<bool> &stateVector)
 {
     if (stateVector.size() != States.size())
     {
-        cout << "Error thrown .... should not be the case!" << endl; 
         throw std::runtime_error("An initial value must be specified for each state!");
     }
     if (Cr == CR_UNCOMPUTED)
-    {   
-        cout << "About to compute reachibality .... should be the case" << endl; 
+    {
         computeReachableStates();
     }
-    cout << "Reachability computed.....should be the case" << endl; 
     BDD_ID states_id = stateFunction(stateVector);
-    cout << "State Function computed...before intersection" << endl; 
     return Intersection(Cr, states_id);
 };
 
@@ -125,6 +121,7 @@ void Reachability::setTransitionFunctions(const std::vector<BDD_ID> &transitionF
         throw std::runtime_error("A transition function must be specified for each state!");
     }
     TranistionFunctions.clear();
+    clearStateSpaces();
     for (BDD_ID transition : transitionFunctions)
     {
         if (transition > return_lastID())
@@ -146,6 +143,7 @@ void Reachability::setTransitionFunctions(const std::vector<BDD_ID> &transitionF
  */
 void Reachability::setInitState(const std::vector<bool> &stateVector)
 {
+    clearStateSpaces();
     if (stateVector.size() != States.size())
     {
         throw std::runtime_error("An initial value must be specified for each state!");
@@ -182,23 +180,18 @@ BDD_ID Reachability::quantifyCr(BDD_ID Crc, bool states, bool next)
 
 void Reachability::computeReachableStates()
 {
-    cout << "Before Default TF" << endl;
-    if(TranistionFunctions.size() == 0) {
+    if (TranistionFunctions.size() == 0)
+    {
         setDefaultTransitionFunctions();
-        cout << "After Default TF" << endl;
     }
-    cout << "Before Default IS" << endl;
-    if(initState == -1) {
+    if (initState == -1)
+    {
         setDefaultInitialStates();
-        cout << "After Default IS" << endl;
     }
 
-    cout << "Before Compute transiotion relation" << endl;
     TransitionRelation = computeTransitionRelation();
-    cout << "After Compute transiotion relation" << endl;
     BDD_ID Crit = initState;
     state_space.push_back(Crit);
-    cout << "Before Algorithm" << endl;
     do
     {
         Cr = Crit;
@@ -217,6 +210,7 @@ void Reachability::computeReachableStates()
 
 BDD_ID Reachability::computeTransitionRelation()
 {
+    clearStateSpaces();
     BDD_ID transitionRelation = xnor2(Next_states.at(0), TranistionFunctions.at(0));
     for (size_t i = 1; i < Next_states.size(); i++)
     {
@@ -243,24 +237,26 @@ BDD_ID Reachability::stateFunction(const std::vector<bool> &stateVector)
 
 void Reachability::setDefaultInitialStates()
 {
+    clearStateSpaces();
     vector<bool> stateVector;
-    cout << "Before looop" << endl;
-    for (size_t i = 1; i < States.size(); i++)
+    for (size_t i = 0; i < States.size(); i++)
     {
         stateVector.push_back(false);
     }
-    cout << "After looop" << endl;
     initState = stateFunction(stateVector);
-    cout << "After all" << endl;
 }
 
 void Reachability::setDefaultTransitionFunctions()
 {
+    clearStateSpaces();
     for (BDD_ID state : States)
     {
         TranistionFunctions.push_back(state);
     }
 }
 
-
-
+void Reachability::clearStateSpaces()
+{
+    Cr = CR_UNCOMPUTED;
+    state_space.clear();
+}
