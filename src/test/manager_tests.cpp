@@ -579,3 +579,173 @@ TEST_F(ReachabilityTest, With_inputs) { /* NOLINT */
     ASSERT_FALSE(fsm3->isReachable({true, true}));
     //EXPECT_EQ(fsm3->stateDistance({false,true},TRUE_ID)
 }
+
+
+// MORE TESTS
+
+struct ReachabilityTest2 : testing::Test {
+
+    std::unique_ptr<ClassProject::ReachabilityInterface> fsm1 = std::make_unique<ClassProject::Reachability>(1);
+    std::unique_ptr<ClassProject::ReachabilityInterface> fsm2 = std::make_unique<ClassProject::Reachability>(2);
+    std::unique_ptr<ClassProject::ReachabilityInterface> fsm3 = std::make_unique<ClassProject::Reachability>(3);
+    std::unique_ptr<ClassProject::ReachabilityInterface> fsm4 = std::make_unique<ClassProject::Reachability>(4);
+    std::unique_ptr<ClassProject::ReachabilityInterface> exampleDistanceFSM = std::make_unique<ClassProject::Reachability>(2);
+
+    std::unique_ptr<ClassProject::Reachability> inputsFSM = std::make_unique<ClassProject::Reachability>(2,1);
+    std::unique_ptr<ClassProject::Reachability> distanceFSM = std::make_unique<ClassProject::Reachability>(2,1);
+    std::unique_ptr<ClassProject::Reachability> threestateDistance = std::make_unique<ClassProject::Reachability>(3,2);
+    std::vector<ClassProject::BDD_ID> stateVars2 = fsm2->getStates();
+    std::vector<ClassProject::BDD_ID> stateVars3 = fsm3->getStates();
+    std::vector<ClassProject::BDD_ID> stateVars4 = fsm4->getStates();
+    std::vector<ClassProject::BDD_ID> stateVars5 = inputsFSM->getStates();
+    std::vector<ClassProject::BDD_ID> stateVars6 = distanceFSM->getStates();
+    std::vector<ClassProject::BDD_ID> stateVars7 = threestateDistance->getStates();
+    std::vector<ClassProject::BDD_ID> stateVars8 = exampleDistanceFSM->getStates();
+    std::vector<ClassProject::BDD_ID> transitionFunctions;
+    std::vector<ClassProject::BDD_ID> newTransitionFunctions;
+
+};
+
+
+TEST_F(ReachabilityTest2, DefaultReachability) { /* NOLINT */
+    cout << "HERE" ;
+    ASSERT_TRUE(fsm1->isReachable({false}));
+    cout << "HERE" ;
+    ASSERT_FALSE(fsm1->isReachable({true}));
+    cout << "HERE" ;
+
+    ASSERT_TRUE(fsm2->isReachable({false, false}));
+    cout << "HERE" ;
+    ASSERT_FALSE(fsm2->isReachable({false, true}));
+    cout << "HERE" ;
+    ASSERT_FALSE(fsm2->isReachable({true, false}));
+    cout << "HERE4" ;
+    ASSERT_FALSE(fsm2->isReachable({true, true}));
+    cout << "HERE4" ;
+
+    ASSERT_TRUE(fsm3->isReachable({false, false, false}));
+    cout << "HERE4" ;
+    ASSERT_FALSE(fsm3->isReachable({false, false, true}));
+    cout << "HERE4" ;
+    ASSERT_FALSE(fsm3->isReachable({false, true, false}));
+    cout << "HERE4" ;
+    ASSERT_FALSE(fsm3->isReachable({false, true, true}));
+    cout << "HERE4" ;
+    ASSERT_FALSE(fsm3->isReachable({true, false, false}));
+    cout << "HERE4" ;
+    ASSERT_FALSE(fsm3->isReachable({true, false, true}));
+    cout << "HERE4" ;
+    ASSERT_FALSE(fsm3->isReachable({true, true, false}));
+    cout << "HERE4" ;
+    ASSERT_FALSE(fsm3->isReachable({true, true, true}));
+    cout << "HERE4" ;
+}
+
+TEST_F(ReachabilityTest2, SetTransitionFunction) { /* NOLINT */
+
+    transitionFunctions.push_back(stateVars2.at(0)); // s0' = s0
+    transitionFunctions.push_back(fsm2->neg(stateVars2.at(1))); // s1' = neg(s1)
+    fsm2->setTransitionFunctions(transitionFunctions);
+
+    ASSERT_TRUE(fsm2->isReachable({false, false}));
+    ASSERT_TRUE(fsm2->isReachable({false, true}));
+    ASSERT_FALSE(fsm2->isReachable({true, false}));
+    ASSERT_FALSE(fsm2->isReachable({true, true}));
+
+    newTransitionFunctions.push_back(fsm2->neg(stateVars2.at(0))); // s0' = neg(s0)
+    newTransitionFunctions.push_back(stateVars2.at(1)); // s1' = s1
+  
+    fsm2->setTransitionFunctions(newTransitionFunctions);
+
+    ASSERT_TRUE(fsm2->isReachable({false, false})); //init
+    ASSERT_TRUE(fsm2->isReachable({true, false})); 
+    ASSERT_FALSE(fsm2->isReachable({true, true})); 
+    ASSERT_FALSE(fsm2->isReachable({false, true}));
+}
+
+TEST_F(ReachabilityTest2, SetInitState) { /* NOLINT */
+
+    ASSERT_NO_THROW(fsm1->setInitState({true}));
+    ASSERT_NO_THROW(fsm2->setInitState({true, false}));
+    ASSERT_NO_THROW(fsm3->setInitState({true, false, false}));
+
+    ASSERT_FALSE(fsm1->isReachable({false}));
+    ASSERT_TRUE(fsm1->isReachable({true}));
+
+    ASSERT_FALSE(fsm2->isReachable({false, false}));
+    ASSERT_FALSE(fsm2->isReachable({false, true}));
+    ASSERT_TRUE(fsm2->isReachable({true, false}));
+    ASSERT_FALSE(fsm2->isReachable({true, true}));
+
+    ASSERT_FALSE(fsm3->isReachable({false, false, false}));
+    ASSERT_FALSE(fsm3->isReachable({false, false, true}));
+    ASSERT_FALSE(fsm3->isReachable({false, true, false}));
+    ASSERT_FALSE(fsm3->isReachable({false, true, true}));
+    ASSERT_TRUE(fsm3->isReachable({true, false, false}));
+    ASSERT_FALSE(fsm3->isReachable({true, false, true}));
+    ASSERT_FALSE(fsm3->isReachable({true, true, false}));
+    ASSERT_FALSE(fsm3->isReachable({true, true, true}));
+}
+
+
+TEST_F(ReachabilityTest2, distanceExample) { /* NOLINT */
+
+    auto s0 = stateVars6.at(0);
+    auto s1 = stateVars6.at(1);
+    auto inputs = distanceFSM->getInputs();
+    auto i = inputs.at(0);
+
+    auto nots1 = distanceFSM->neg(s1);
+    auto nots0 = distanceFSM->neg(s0);
+    auto noti = distanceFSM->neg(i);
+
+    //s0' = not(s1)*not(s0)*not(i) + !s1*s0*!i + s1*!s0*!i
+    auto s0trans = distanceFSM->or2(distanceFSM->or2(distanceFSM->and2(distanceFSM->and2(nots1, nots0), noti), distanceFSM->and2(distanceFSM->and2(nots1, s0), noti)), distanceFSM->and2(distanceFSM->and2(s1, nots0), noti));
+    //s1' = !s1*!s0 + s1*!s0*i + s1s0i
+    auto s1trans = distanceFSM->or2(distanceFSM->or2(distanceFSM->and2(nots1, nots0), distanceFSM->and2(distanceFSM->and2(s1, nots0), i)), distanceFSM->and2(distanceFSM->and2(s1, s0), i));
+
+    transitionFunctions.push_back(s0trans);
+    transitionFunctions.push_back(s1trans);
+    //s1' = not(s3) and (s3 or (s3 nand (s0 and s1)))
+    distanceFSM->setTransitionFunctions(transitionFunctions);
+
+
+    /*
+     * Reset state A {false, false}
+     * B {false, true}
+     * C {true, false}
+     * D {true, true}
+     * input i
+     *
+     * A, i = 1 -> B
+     * A, i = 0 -> D
+     * B, i = 1 -> B
+     * B, i = 0 -> C
+     * C, i = 1 -> A
+     * C, i = 0 -> C
+     * D, i = 1 -> B
+     * D, i = 0 -> A
+     */
+
+    distanceFSM->setInitState({false,false});
+    ASSERT_TRUE (distanceFSM->isReachable({true, false}));
+    ASSERT_TRUE (distanceFSM->isReachable({false,  true}));
+    ASSERT_TRUE (distanceFSM->isReachable({true, true}));
+    ASSERT_TRUE (distanceFSM->isReachable({false, false}));
+
+    ASSERT_EQ (distanceFSM->stateDistance({false, false}), 0);
+    ASSERT_EQ (distanceFSM->stateDistance({false, true}), 1);
+    ASSERT_EQ (distanceFSM->stateDistance({true, true}), 1);
+    ASSERT_EQ (distanceFSM->stateDistance({true, false}), 2);
+
+    distanceFSM->setInitState({false,true});
+    ASSERT_TRUE (distanceFSM->isReachable({true, false}));
+    ASSERT_TRUE (distanceFSM->isReachable({false,  true}));
+    ASSERT_TRUE (distanceFSM->isReachable({true, true}));
+    ASSERT_TRUE (distanceFSM->isReachable({false, false}));
+
+    ASSERT_EQ (distanceFSM->stateDistance({false, false}), 2);
+    ASSERT_EQ (distanceFSM->stateDistance({false, true}), 0);
+    ASSERT_EQ (distanceFSM->stateDistance({true, true}), 3);
+    ASSERT_EQ (distanceFSM->stateDistance({true, false}), 1);
+}

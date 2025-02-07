@@ -58,6 +58,8 @@ namespace ClassProject
 
         bool Intersection(BDD_ID space, BDD_ID state);
         BDD_ID stateFunction(const std::vector<bool> &stateVector);
+        void setDefaultInitialStates();
+        void setDefaultTransitionFunctions();
 
     private:
         vector<BDD_ID> States;
@@ -65,7 +67,7 @@ namespace ClassProject
         vector<BDD_ID> Inputs;
         vector<BDD_ID> TranistionFunctions;
         vector<BDD_ID> state_space;
-        BDD_ID initState;
+        BDD_ID initState = -1;
         BDD_ID Cr = -1;
         BDD_ID TransitionRelation;
     };
