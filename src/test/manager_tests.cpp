@@ -538,6 +538,8 @@ struct ReachabilityTest : testing::Test {
     std::vector<ClassProject::BDD_ID> stateVars3 = fsm3->getStates();
     std::vector<ClassProject::BDD_ID> InputVars2 = fsm3->getInputs();
     std::vector<ClassProject::BDD_ID> transitionFunctions;
+    int distanceone=1,distancetwo=2,distancethree=3,distancefour=4,nulldistance=0,nostatepresent=-1;
+
 
 };
 
