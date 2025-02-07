@@ -566,6 +566,7 @@ TEST_F(ManagerTest, CoFactorTest) /* NOLINT */
 }
 /////////   END OF Additional Tests       ///////////
 
+//Seperate the tests file for manager and also reachability
 //////// Start of Reachability Tests      ///////////
 struct ReachabilityTest : testing::Test
 {

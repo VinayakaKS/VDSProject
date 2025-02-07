@@ -71,6 +71,9 @@ bool Reachability::isReachable(const std::vector<bool> &stateVector)
  * @return the shortest distance to the initial state, -1 if unreachable
  * @throws std::runtime_error if size does not match with number of state bits
  */
+
+//Binary search would yield better Performance
+//Can also be implemented as stop at the distance and continue when we are asked for the distance again
 int Reachability::stateDistance(const std::vector<bool> &stateVector)
 {
     int distance = 0;
@@ -87,7 +90,7 @@ int Reachability::stateDistance(const std::vector<bool> &stateVector)
 
     BDD_ID states_id = stateFunction(stateVector);
 
-    for (auto i : state_space)
+    for (auto i : state_space)//i - change to state - better readability
     {
         if (Intersection(i, states_id))
         {
@@ -98,6 +101,7 @@ int Reachability::stateDistance(const std::vector<bool> &stateVector)
 
     return -1;
 };
+
 
 /**
  * Each state variable has a transition function.

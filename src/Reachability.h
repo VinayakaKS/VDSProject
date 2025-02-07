@@ -2,6 +2,7 @@
 #define VDSPROJECT_REACHABILITY_H
 
 #include "ReachabilityInterface.h"
+#define UN_COMPUTED -1
 
 namespace ClassProject
 {
@@ -33,34 +34,16 @@ namespace ClassProject
                     Next_states.push_back(createVar("Sn" + to_string(i)));
                 }
             }
+        initState = UN_COMPUTED; 
+        Cr = UN_COMPUTED; 
         };
 
         virtual const std::vector<BDD_ID> &getStates() const;
-
         virtual const std::vector<BDD_ID> &getInputs() const;
-
         virtual bool isReachable(const std::vector<bool> &stateVector);
-
         virtual int stateDistance(const std::vector<bool> &stateVector);
-
         virtual void setTransitionFunctions(const std::vector<BDD_ID> &transitionFunctions);
-
         virtual void setInitState(const std::vector<bool> &stateVector);
-
-        BDD_ID quantifyCr(BDD_ID Crc, bool states, bool next);
-
-        void computeReachableStates();
-        BDD_ID computeTransitionRelation();
-        BDD_ID getCR()
-        {
-            return Cr;
-        }
-
-        bool Intersection(BDD_ID space, BDD_ID state);
-        BDD_ID stateFunction(const std::vector<bool> &stateVector);
-        void setDefaultInitialStates();
-        void setDefaultTransitionFunctions();
-        void clearStateSpaces();
 
     private:
         vector<BDD_ID> States;
@@ -68,9 +51,24 @@ namespace ClassProject
         vector<BDD_ID> Inputs;
         vector<BDD_ID> TranistionFunctions;
         vector<BDD_ID> state_space;
-        BDD_ID initState = -1;
-        BDD_ID Cr = -1;
+        BDD_ID initState;
+        BDD_ID Cr;
         BDD_ID TransitionRelation;
+
+        BDD_ID getCR()
+        {
+            return Cr;
+        }
+
+        bool Intersection(BDD_ID space, BDD_ID state);
+        void clearStateSpaces();
+        BDD_ID quantifyCr(BDD_ID Crc, bool states, bool next);
+        void computeReachableStates();
+        BDD_ID computeTransitionRelation();
+        BDD_ID stateFunction(const std::vector<bool> &stateVector);
+        void setDefaultInitialStates();
+        void setDefaultTransitionFunctions();
+
     };
 
 }
