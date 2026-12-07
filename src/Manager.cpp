@@ -5,6 +5,7 @@ using namespace ClassProject;
 #include <fstream>
 #include <iostream>
 #include <string>
+#include <sstream>
 
 typedef size_t BDD_ID;
 
